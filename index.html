@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>PriceNow | Consulta de Preços</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+    background:#f5f7fa;
+    min-height:100vh;
+}
+
+/* LOGIN */
+
+#loginTela{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-card{
+
+    background:white;
+    width:420px;
+    padding:40px;
+    border-radius:15px;
+
+    box-shadow:
+    0 5px 20px rgba(0,0,0,.15);
+
+}
+
+.logo{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.logo img{
+    width:320px;
+    max-width:100%;
+}
+
+.login-card h2{
+    text-align:center;
+    color:#003366;
+    margin-bottom:25px;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+.input-group input{
+
+    width:100%;
+    padding:14px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.btn{
+
+    width:100%;
+    padding:14px;
+
+    border:none;
+    border-radius:8px;
+
+    background:#007bff;
+    color:white;
+
+    font-size:16px;
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#0056b3;
+}
+
+.erro{
+
+    color:red;
+    margin-top:15px;
+    text-align:center;
+}
+
+/* SISTEMA */
+
+#sistema{
+
+    display:none;
+
+    max-width:1000px;
+    margin:auto;
+
+    padding:30px;
+}
+
+.topo{
+
+    position:relative;
+
+    text-align:center;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:15px;
+
+    box-shadow:
+    0 3px 15px rgba(0,0,0,.08);
+
+    margin-bottom:20px;
+}
+
+.topo img{
+
+    width:320px;
+    max-width:100%;
+}
+
+.topo h1{
+
+    margin-top:15px;
+    color:#003366;
+}
+
+.subtitulo{
+
+    color:#666;
+    margin-top:10px;
+}
+
+.btn-logout{
+
+    position:absolute;
+
+    top:20px;
+    right:20px;
+
+    background:#dc3545;
+    color:white;
+
+    border:none;
+
+    padding:10px 16px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.btn-logout:hover{
+
+    background:#b02a37;
+}
+
+.busca{
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:15px;
+
+    box-shadow:
+    0 3px 15px rgba(0,0,0,.08);
+}
+
+.busca input{
+
+    width:100%;
+
+    padding:16px;
+
+    border:1px solid #ccc;
+
+    border-radius:10px;
+
+    font-size:18px;
+}
+
+.resultado{
+
+    display:none;
+
+    margin-top:20px;
+}
+
+.item{
+
+    background:#f8f9fa;
+
+    padding:14px;
+
+    margin-bottom:10px;
+
+    border-left:5px solid #007bff;
+
+    border-radius:5px;
+}
+
+.label{
+
+    font-weight:bold;
+    color:#003366;
+}
+
+.naoencontrado{
+
+    display:none;
+
+    margin-top:15px;
+
+    color:red;
+
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+
+    .btn-logout{
+
+        position:static;
+        margin-top:15px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginTela">
+
+    <div class="login-card">
+
+        <div class="logo">
+            <img src="PriceNow_logo_azul.png" alt="PriceNow">
+        </div>
+
+        <h2>Acesso ao Sistema</h2>
+
+        <div class="input-group">
+            <input
+                type="text"
+                id="usuario"
+                placeholder="Usuário">
+        </div>
+
+        <div class="input-group">
+            <input
+                type="password"
+                id="senha"
+                placeholder="Senha">
+        </div>
+
+        <button
+            class="btn"
+            onclick="login()">
+
+            Entrar
+
+        </button>
+
+        <div id="erroLogin" class="erro"></div>
+
+    </div>
+
+</div>
+
+<!-- SISTEMA -->
+
+<div id="sistema">
+
+    <div class="topo">
+
+        <button
+            class="btn-logout"
+            onclick="voltarLogin()">
+
+            Voltar para Login
+
+        </button>
+
+        <img
+            src="PriceNow_logo_azul.png"
+            alt="PriceNow">
+
+        <h1>Consulta Inteligente de Preços</h1>
+
+        <div class="subtitulo">
+            Digite o código exato do material.
+        </div>
+
+    </div>
+
+    <div class="busca">
+
+        <input
+            type="text"
+            id="codigoPesquisa"
+            placeholder="Ex.: 1756IF16H">
+
+        <div
+            id="naoencontrado"
+            class="naoencontrado">
+
+            Material não encontrado.
+
+        </div>
+
+        <div
+            id="resultado"
+            class="resultado">
+
+            <div class="item">
+                <span class="label">Código:</span>
+                <span id="rCodigo"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">Descrição:</span>
+                <span id="rDescricao"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">Preço Unitário:</span>
+                <span id="rPreco"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">ICMS:</span>
+                <span id="rIcms"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">IPI:</span>
+                <span id="rIpi"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">Lead Time:</span>
+                <span id="rLead"></span>
+            </div>
+
+            <div class="item">
+                <span class="label">NCM:</span>
+                <span id="rNcm"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+
+const LOGIN = "admin";
+const SENHA = "123456";
+
+/* BASE DE DADOS */
+
+const materiais = [
+
+{
+codigo:"140MTD9EC20",
+descricao:"Disjuntor motor termomagnético, tripolar, 100kA em 400V, corrente 14,5...20A, frame D.",
+ncm:"8536.20.00",
+preco:756.88,
+icms:0,
+ipi:6.50,
+leadtime:20
+},
+
+{
+codigo:"140MTCAFA11",
+descricao:"CONTATO AUXILIAR DE MONT.FRONTAL 1NA 1NF",
+ncm:"8536.90.90",
+preco:110.73,
+icms:0,
+ipi:9.75,
+leadtime:20
+},
+
+{
+codigo:"1783CMS10DN",
+descricao:"Stratix 5200 Switch, 8 portas RJ45 + 2 portas combo",
+ncm:"8517.62.34",
+preco:27215.19,
+icms:0,
+ipi:9.75,
+leadtime:10
+},
+
+{
+codigo:"1756IF16H",
+descricao:"Módulo de expansão 16 entradas analógicas HART",
+ncm:"8538.90.10",
+preco:19678.85,
+icms:0,
+ipi:9.75,
+leadtime:35
+},
+
+{
+codigo:"1734IB8S",
+descricao:"Módulo expansão 8 entradas digitais Safety Point I/O",
+ncm:"8538.90.10",
+preco:3642.51,
+icms:0,
+ipi:9.75,
+leadtime:35
+}
+
+];
+
+/* LOGIN */
+
+function login(){
+
+    const usuario =
+    document.getElementById("usuario").value;
+
+    const senha =
+    document.getElementById("senha").value;
+
+    if(usuario === LOGIN &&
+       senha === SENHA){
+
+        document.getElementById("loginTela").style.display = "none";
+        document.getElementById("sistema").style.display = "block";
+
+    }
+    else{
+
+        document.getElementById("erroLogin").innerHTML =
+        "Usuário ou senha inválidos";
+
+    }
+
+}
+
+/* VOLTAR */
+
+function voltarLogin(){
+
+    document.getElementById("usuario").value = "";
+    document.getElementById("senha").value = "";
+    document.getElementById("erroLogin").innerHTML = "";
+
+    document.getElementById("codigoPesquisa").value = "";
+
+    document.getElementById("resultado").style.display = "none";
+    document.getElementById("naoencontrado").style.display = "none";
+
+    document.getElementById("sistema").style.display = "none";
+    document.getElementById("loginTela").style.display = "flex";
+
+}
+
+/* PESQUISA */
+
+document
+.getElementById("codigoPesquisa")
+.addEventListener("input", function(){
+
+    const codigo =
+    this.value.trim().toUpperCase();
+
+    const resultado =
+    document.getElementById("resultado");
+
+    const erro =
+    document.getElementById("naoencontrado");
+
+    if(codigo === ""){
+
+        resultado.style.display = "none";
+        erro.style.display = "none";
+        return;
+
+    }
+
+    const item = materiais.find(
+        material =>
+        material.codigo.toUpperCase() === codigo
+    );
+
+    if(!item){
+
+        resultado.style.display = "none";
+        erro.style.display = "block";
+        return;
+
+    }
+
+    erro.style.display = "none";
+
+    resultado.style.display = "block";
+
+    document.getElementById("rCodigo").innerText =
+    item.codigo;
+
+    document.getElementById("rDescricao").innerText =
+    item.descricao;
+
+    document.getElementById("rPreco").innerText =
+    item.preco.toLocaleString(
+        "pt-BR",
+        {
+            style:"currency",
+            currency:"BRL"
+        }
+    );
+
+    document.getElementById("rIcms").innerText =
+    item.icms + "%";
+
+    document.getElementById("rIpi").innerText =
+    item.ipi + "%";
+
+    document.getElementById("rLead").innerText =
+    item.leadtime + " semanas";
+
+    document.getElementById("rNcm").innerText =
+    item.ncm;
+
+});
+
+/* ENTER NO LOGIN */
+
+document.addEventListener("keydown", function(event){
+
+    if(
+        event.key === "Enter" &&
+        document.getElementById("loginTela").style.display !== "none"
+    ){
+        login();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
